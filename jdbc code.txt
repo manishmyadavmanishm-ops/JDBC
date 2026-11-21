@@ -1,0 +1,167 @@
+package javaapplication9;
+import java.sql.*;
+import java.util.Scanner;
+public class JavaApplication9 {
+     static final String URL = "jdbc:oracle:thin:@//localhost:1521/XEPDB1";
+     static final String USER = "system";
+      static final String PASSWORD = "MyPassword123";
+       static Connection con;
+       public  static Connection connect(){
+        try{
+        Class.forName("oracle.jdbc.driver.OracleDriver");
+            con=DriverManager.getConnection(URL,USER,PASSWORD);
+            System.out.println("connected sucessfully");
+    }
+        catch(ClassNotFoundException e){
+            System.out.println("Driver error="+e.getMessage());
+        }
+        catch(SQLException e){
+            System.out.println("Connection failed="+e.getMessage());
+        }
+        finally{
+        System.out.println("connection sucessfull continue the program");
+    }
+        return con;
+    }
+    public static void addCustomer(Connection con,Scanner sc)throws Exception{
+        System.out.println("ENTER CUSTOMER ID");
+        int id = sc.nextInt();
+        sc.nextLine();
+        System.out.println("ENTER CUSTOMER NAME");
+        String name =sc.nextLine();
+        System.out.println("ENTER CUSTOMER GENDER");
+        String gender =sc.nextLine();
+        System.out.println("ENTER THE CUSTOMER PHONE NUMBER");
+        String phone=sc.nextLine();
+        String sql="INSERT INTO CUSTOMER(CUSTOMER_ID,CUSTOMER_NAME,CUSTOMER_GENDER,CUSTOMER_PHONE_NO)VALUES(?,?,?,?)";
+        PreparedStatement ps=con.prepareStatement(sql);
+        ps.setInt(1,id);
+        ps.setString(2,name);
+        ps.setString(3,gender);
+        ps.setString(4,phone);
+        ps.executeUpdate();
+        System.out.println("CUSTOMER DETAILS ADDED SUCESSFULLY");
+    }
+    public static void addHotel(Connection con,Scanner sc) throws Exception{
+        System.out.println("ENTER THE HOTEL NAME");
+        String name=sc.nextLine();
+        sc.nextLine();
+        System.out.println("ENTER HOTEL ID");
+        int uniq = sc.nextInt();
+        sc.nextLine();
+        System.out.println("ENTER THE HOTEL LOCATION");
+        String loc = sc.nextLine();
+        System.out.println("ENTER HOTEL PHONE NUMBER");
+        String pho= sc.nextLine();
+        String sql="INSERT INTO HOTEL(HOTEL_ID,HOTEL_NAME,HOTEL_LOCATION,HOTEL_PHONE_NUMBER)VALUES(?,?,?,?)";
+        PreparedStatement ps=con.prepareStatement(sql);
+       ps.setInt(1, uniq);
+       ps.setString(2, name);
+       ps.setString(3, loc);
+       ps.setString(4, pho);
+       ps.executeUpdate();
+        System.out.println("HOTEL DETAILS ADDED SUCESSFULLY");
+    }
+    public static void addOrder(Connection con,Scanner sc)throws Exception{
+        System.out.println("ENTER THE ORDER ID");
+        int ord=sc.nextInt();
+        System.out.println("ENTER THE CUSTOMER ID");
+        int id = sc.nextInt();
+        System.out.println("ENTER THE HOTEL ID");
+        int uniq = sc.nextInt();
+        String sql= "INSERT INTO ORDER_TABLE (ORDER_ID,CUSTOMER_ID,HOTEL_ID)VALUES(?,?,?)";
+        PreparedStatement ps=con.prepareStatement(sql);
+        ps.setInt(1,ord);
+        ps.setInt(2,id);
+        ps.setInt(3,uniq);
+        ps.executeUpdate();
+        System.out.println("ORDER DETAILS ADDED SUCESSFULLY");
+    }
+      public static void selectCustomer(Connection con,Scanner sc) throws Exception{
+      String sql="SELECT * FROM CUSTOMER";
+       PreparedStatement ps = con.prepareStatement(sql);
+       
+           ResultSet rs = ps.executeQuery();
+
+           while (rs.next()) {
+    System.out.println(rs.getInt("CUSTOMER_ID"));
+    System.out.println(rs.getString("CUSTOMER_NAME"));
+    System.out.println(rs.getString("CUSTOMER_GENDER"));
+    System.out.println(rs.getString("CUSTOMER_PHONE_NO"));
+   
+    }
+    }
+    public static void updateOrder(Connection con,Scanner sc) throws Exception{
+        System.out.println("ENTER THE NEW CUSTOMER ID");
+        int i = sc.nextInt();
+         sc.nextLine();
+        System.out.println("ENTER NEW CUSTOMER NAME");
+        String newName = sc.nextLine();
+        String sql = "UPDATE CUSTOMER SET CUSTOMER_NAME=? WHERE CUSTOMER_ID=?";
+        PreparedStatement ps=con.prepareStatement(sql);
+        ps.setString(1, newName);
+        ps.setInt(2, i);
+        ps.executeUpdate();
+        
+    }
+    
+    public static void Delectorder(Connection con,Scanner sc) throws Exception{
+        System.out.println("ENTER THE ORDER ID");
+        int orderId = sc.nextInt();
+        String sql="DELETE FROM ORDER_TABLE WHERE ORDER_ID=?";
+        PreparedStatement ps=con.prepareStatement(sql);
+        ps.setInt(1, orderId);
+        ps.executeUpdate();
+    }
+    public static void main(String[]args) throws Exception{
+        Scanner sc= new Scanner(System.in);
+        con = connect();
+        while(true){
+        System.out.println("MENU DRIVEN APPLICATION");
+        System.out.println("ONLINE ORDER PLACE YOUR ORDER");
+        System.out.println("ADD CUSTOMER");
+        System.out.println("ADD HOTEL");
+        System.out.println("ADD ORDER");
+        System.out.println("SELECT CUSTOMER");
+        System.out.println("UPDATE ORDER");
+        System.out.println("DELETE ORDER");
+        System.out.println("ENTER YOUR CHOICE");
+        int choice=sc.nextInt();
+        switch(choice)
+        {
+            case 1:
+             addCustomer(con,sc);
+                    break;
+
+                case 2:
+                    addHotel(con,sc);
+                    break;
+
+                case 3:
+                    addOrder(con,sc);
+                    break;
+
+                case 4:
+                    selectCustomer(con,sc);
+                    break;
+
+                case 5:
+                     updateOrder(con,sc);
+                    break;
+
+                case 6:
+                    Delectorder(con,sc);
+                    break;
+
+                case 7:
+                    con.close();
+                    sc.close();
+                    System.exit(0);
+
+                default:
+                    System.out.println("Invalid Choice");
+                    System.out.println("THANK YOU FOR USING OUR APPLICATION PLEASE TRY AGAIN!!!!");
+        }
+        }
+    }
+}
